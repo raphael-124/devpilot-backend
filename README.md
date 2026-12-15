@@ -1,6 +1,6 @@
-# DevPilot
+# DevPilot Backend
 
-AI-powered GitHub companion for startups. Automatic code reviews, PR summaries, and changelog generation on every merge.
+FastAPI backend for DevPilot, an AI-powered GitHub companion for startups: automatic code reviews, PR summaries, and changelog generation on every merge.
 
 ## What it does
 
@@ -12,32 +12,80 @@ AI-powered GitHub companion for startups. Automatic code reviews, PR summaries, 
 
 ## Tech Stack
 
-- **Frontend** - Next.js + Tailwind CSS
 - **Backend** - Python + FastAPI
-- **AI** - Claude API (Anthropic)
 - **Auth** - GitHub OAuth
 - **Webhooks** - GitHub Webhooks
+- **Hosting** - Render
 
-## How it works
+The frontend (Next.js + Tailwind CSS) lives in a separate repository.
 
-1. User logs in with GitHub
-2. Selects a repo to connect
-3. GitHub webhook is registered on that repo
-4. Developer opens a PR on that repo
-5. GitHub sends PR data to the backend
-6. Backend fetches the code diff
-7. Claude reviews the code automatically
-8. Review is stored and displayed on the dashboard
+## API Endpoints
+
+| Method | Path                   | Description                                       |
+| ------ | ---------------------- | ------------------------------------------------- |
+| GET    | `/`                    | Health check                                      |
+| GET    | `/auth/github`         | Redirects the user to GitHub OAuth                |
+| GET    | `/auth/github/callback`| Handles the OAuth callback and returns the user   |
+| GET    | `/repos?token=...`     | Lists the authenticated user's GitHub repositories |
 
 ## Getting Started
 
 ### Prerequisites
-- Python 3.9+
-- Node.js 18+
-- GitHub OAuth App
-- Anthropic API Key
 
-### Backend Setup
-```bash
-cd backend
-pip install -r requirements.txt
+- Python 3.9+
+- A [GitHub OAuth App](https://github.com/settings/developers)
+
+### Setup
+
+1. Clone the repository:
+
+   ```bash
+   git clone git@github.com:raphael-124/devpilot-backend.git
+   cd devpilot-backend
+   ```
+
+2. Create a virtual environment and install dependencies:
+
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+
+3. Configure the environment:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Then fill in `.env`:
+
+   | Variable               | Description                                    |
+   | ---------------------- | ---------------------------------------------- |
+   | `GITHUB_CLIENT_ID`     | Client ID of your GitHub OAuth App              |
+   | `GITHUB_CLIENT_SECRET` | Client secret of your GitHub OAuth App          |
+   | `FRONTEND_URL`         | URL of the frontend (e.g. `http://localhost:3000`) |
+
+   Set the OAuth App callback URL to `http://localhost:8000/auth/github/callback`.
+
+4. Run the server:
+
+   ```bash
+   uvicorn main:app --reload
+   ```
+
+   The API is now available at `http://localhost:8000` and interactive docs at `http://localhost:8000/docs`.
+
+## Deployment
+
+The app is deployed on [Render](https://render.com). The `Procfile` defines the start command:
+
+```
+web: uvicorn main:app --host 0.0.0.0 --port $PORT
+```
+
+Set the same environment variables in the Render dashboard.
+
+## Security
+
+Never commit your `.env` file. It is ignored by `.gitignore`; use `.env.example` as the template.
