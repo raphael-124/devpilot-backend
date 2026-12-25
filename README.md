@@ -58,7 +58,7 @@ The frontend (Next.js + Tailwind CSS) lives in a separate repository.
    cp .env.example .env
    ```
 
-   Then fill in `.env`:
+   Fill in `.env` (see [`.env.example`](.env.example)):
 
    | Variable               | Description                                    |
    | ---------------------- | ---------------------------------------------- |
@@ -66,7 +66,8 @@ The frontend (Next.js + Tailwind CSS) lives in a separate repository.
    | `GITHUB_CLIENT_SECRET` | Client secret of your GitHub OAuth App          |
    | `FRONTEND_URL`         | URL of the frontend (e.g. `http://localhost:3000`) |
 
-   Set the OAuth App callback URL to `http://localhost:8000/auth/github/callback`.
+   In your GitHub OAuth App settings, set the **Authorization callback URL** to:
+   `http://localhost:8000/auth/github/callback`
 
 4. Run the server:
 
